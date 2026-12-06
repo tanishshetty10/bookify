@@ -1,36 +1,105 @@
 import { useState, useEffect } from "react";
 
-
-const MOVIES = [
-  { id: 1, title: "Midnight Protocol", genre: "Thriller", rating: 8.6, duration: "2h 18m", status: "now", trending: true, c1: "#E50914", c2: "#1a0003", desc: "A night-shift hacker uncovers a city-wide blackout planned by her own employer, and has until sunrise to stop it." },
-  { id: 2, title: "The Last Monsoon", genre: "Drama", rating: 8.2, duration: "2h 41m", status: "now", trending: true, c1: "#1b6ca8", c2: "#020b14", desc: "Three generations of a Konkan family gather for one final rainy season before the ancestral house is sold." },
-  { id: 3, title: "Neon Harbor", genre: "Sci-Fi", rating: 7.9, duration: "2h 05m", status: "now", trending: false, c1: "#9b2cff", c2: "#0c0218", desc: "A dock inspector finds a ship that arrived from tomorrow, carrying cargo no one has ordered yet." },
-  { id: 4, title: "Crimson Orbit", genre: "Action", rating: 8.4, duration: "2h 22m", status: "now", trending: true, c1: "#ff6a00", c2: "#1a0700", desc: "When a space station loses contact with Earth, a retired pilot is the only person who knows its blind spots." },
-  { id: 5, title: "Echoes of Kutch", genre: "Adventure", rating: 8.0, duration: "2h 10m", status: "upcoming", trending: false, c1: "#d4a017", c2: "#1a1203", desc: "A mapmaker and a desert guide chase a salt-flat legend that keeps moving every full moon." },
-  { id: 6, title: "Paper Tigers", genre: "Comedy", rating: 7.5, duration: "1h 52m", status: "upcoming", trending: false, c1: "#2bb673", c2: "#03140b", desc: "Four failed startup founders accidentally become the city's most wanted office-supply thieves." },
-  { id: 7, title: "Velvet Hour", genre: "Romance", rating: 7.8, duration: "2h 00m", status: "upcoming", trending: true, c1: "#ff3d81", c2: "#1a0210", desc: "A jazz pianist and a night radio host fall for each other's voices long before they meet." },
-  { id: 8, title: "Skyline Heist", genre: "Crime", rating: 8.1, duration: "2h 30m", status: "upcoming", trending: false, c1: "#00c2ff", c2: "#021219", desc: "A crew plans to rob a tower during its own opening night, with 2,000 guests watching." },
+/* ---------- STRUCTURED DATA ----------
+   Shapes mirror what movie / event APIs return, so fetchMovies() and fetchEvents()
+   below can later call TMDB, BookMyShow-style or ticketing APIs and return the same fields.
+   null = not verified yet. Nothing here is guessed. Facts last checked 3 Dec 2026.
+   poster / image: paste a licensed image URL (for example from TMDB) to replace the gradient. */
+const RAW_MOVIES = [
+  { id: 1, title: "Ramayana: Part 1", release: "2026-11-05", genre: "Mythological Epic", director: "Nitesh Tiwari", cast: ["Ranbir Kapoor", "Sai Pallavi", "Yash"], desc: "Nitesh Tiwari's adaptation of the Ramayana, made in two parts. Part 1 opened in Indian theatres on 5 November 2026. Part 2 is planned for Diwali 2027.", rating: null, duration: null, poster: null, c1: "#E50914", c2: "#1a0003" },
+  { id: 2, title: "Avengers: Doomsday", release: "2026-12-17", releaseNote: "India release (18 Dec in some other markets)", genre: "Superhero", director: "Anthony Russo, Joe Russo", cast: ["Robert Downey Jr."], desc: "Marvel's next Avengers film, releasing in India in English, Hindi, Tamil and Telugu.", rating: null, duration: null, poster: null, c1: "#1b6ca8", c2: "#020b14" },
+  { id: 3, title: "Dune: Part Three", release: "2026-12-18", genre: "Sci-Fi", director: "Denis Villeneuve", cast: ["Timothée Chalamet"], desc: "The final film in Denis Villeneuve's Dune trilogy.", rating: null, duration: null, poster: null, c1: "#d4a017", c2: "#1a1203" },
+  { id: 4, title: "King", release: "2026-12-24", genre: "Action Thriller", director: "Siddharth Anand", cast: ["Shah Rukh Khan", "Suhana Khan", "Deepika Padukone"], desc: "An action thriller produced by Red Chillies Entertainment and Marflix Pictures, and Shah Rukh Khan's return to theatres.", rating: null, duration: null, poster: null, c1: "#9b2cff", c2: "#0c0218" },
 ];
 
-const CONCERTS = [
-  { id: 1, artist: "Lunar Drift", tour: "Afterglow World Tour", origin: "International", genre: "Synth-pop", venue: "Jio World Garden", dates: ["Sat, 13 Feb 2027", "Sun, 14 Feb 2027"], time: "7:30 PM", trending: true, c1: "#7c3aed", c2: "#0b0418", bio: "Synth-pop trio from Stockholm known for towering light shows and sing-along choruses." },
-  { id: 2, artist: "Marlowe Vance", tour: "Gravel & Gold", origin: "International", genre: "Rock", venue: "Mahalaxmi Racecourse", dates: ["Fri, 5 Mar 2027"], time: "6:00 PM", trending: true, c1: "#e50914", c2: "#190204", bio: "Texas-born rock vocalist with a decade of sold-out stadium runs and a voice made of gravel." },
-  { id: 3, artist: "Aarav Sen", tour: "Raat Ke Rang Live", origin: "Indian", genre: "Indie Pop", venue: "NSCI Dome", dates: ["Sat, 20 Feb 2027", "Sat, 27 Feb 2027"], time: "8:00 PM", trending: true, c1: "#ff9f1c", c2: "#1a0f01", bio: "Mumbai singer-songwriter blending Hindi lyrics with warm, late-night indie production." },
-  { id: 4, artist: "Raga Riot", tour: "Sitar Meets Bass", origin: "Indian", genre: "Fusion", venue: "Mehboob Studios Ground", dates: ["Sun, 7 Mar 2027"], time: "7:00 PM", trending: false, c1: "#2ec4b6", c2: "#021412", bio: "Seven-piece collective pairing classical ragas with electronic basslines." },
-  { id: 5, artist: "Nova Kane", tour: "Static Hearts", origin: "International", genre: "Electronic", venue: "Dome SVP Stadium", dates: ["Fri, 19 Mar 2027"], time: "9:00 PM", trending: false, c1: "#00e5ff", c2: "#011418", bio: "London producer whose live sets turn arenas into one slow, pulsing heartbeat." },
-  { id: 6, artist: "Mira D'souza", tour: "Goa to Gateway", origin: "Indian", genre: "Soul", venue: "Bandra Fort Amphitheatre", dates: ["Sat, 3 Apr 2027"], time: "6:30 PM", trending: false, c1: "#ff4d6d", c2: "#1a0309", bio: "Soul singer from Goa with a sunset-ready voice and a seven-piece horn section." },
+const ARTISTS = [
+  { id: 1, name: "Arijit Singh", genre: "Bollywood / Indian pop", desc: "One of India's best-known voices. 2027 marks 20 years since he entered the music business.", image: null, c1: "#E50914", c2: "#190204" },
+  { id: 2, name: "Diljit Dosanjh", genre: "Punjabi pop", desc: "Punjabi singer and actor. His RuPay Aura India Tour 2026 played Ahmedabad on 21 November 2026.", image: null, c1: "#ff9f1c", c2: "#1a0f01" },
+  { id: 3, name: "Coldplay", genre: "Pop rock", desc: "British band whose Music of the Spheres tour played Mumbai's DY Patil Stadium in January 2025.", image: null, c1: "#00c2ff", c2: "#021219" },
+  { id: 4, name: "Karan Aujla", genre: "Punjabi hip-hop", desc: "Became the first Indian artist to headline Rolling Loud.", image: null, c1: "#2ec4b6", c2: "#021412" },
+  { id: 5, name: "Sunidhi Chauhan", genre: "Bollywood playback", desc: "One of Hindi cinema's leading playback singers.", image: null, c1: "#ff3d81", c2: "#1a0210" },
+  { id: 6, name: "Dua Lipa", genre: "Pop", desc: "British pop star who performed in Mumbai on 30 November 2024.", image: null, c1: "#7c3aed", c2: "#0b0418" },
 ];
 
+const EVENTS = [
+  { id: "arijit-ahd", artistId: 1, title: "Arijit Singh India Tour 2027", city: "Ahmedabad", venue: "Narendra Modi Stadium", date: "2027-01-09", price: null },
+  { id: "arijit-chd", artistId: 1, title: "Arijit Singh India Tour 2027", city: "Chandigarh", venue: null, date: "2027-01-23", price: null },
+  { id: "arijit-jai", artistId: 1, title: "Arijit Singh India Tour 2027", city: "Jaipur", venue: null, date: "2027-02-07", price: null },
+];
+
+// Swap these for real API calls later. Keep the returned shape the same.
+async function fetchMovies() { return RAW_MOVIES; }
+async function fetchEvents() { return EVENTS; }
+
+const statusOf = (m) => {
+  const days = (Date.now() - new Date(m.release + "T00:00:00+05:30")) / 864e5;
+  return days < 0 ? "Coming Soon" : days <= 45 ? "Now Showing" : "Released";
+};
+const MOVIES = RAW_MOVIES.map((m) => ({ ...m, status: statusOf(m) }));
+const fmtDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const upcomingEvents = () => EVENTS.filter((e) => new Date(e.date + "T23:59:59") >= new Date());
+const artistOf = (id) => ARTISTS.find((a) => a.id === id);
+const posterStyle = (m, url) => {
+  const u = m.poster || m.image || url;
+  return u ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),transparent 60%), url(${u})`, backgroundSize: "cover", backgroundPosition: "center top" } : { background: poster(m) };
+};
+
+/* ---------- IMAGES ----------
+   Photos load live from Wikipedia / Wikimedia Commons (free, no API key). If a lookup finds nothing,
+   the card keeps its gradient. To force a specific picture, set poster / image on the item above. */
+const IMG_Q = {
+  m1: { t: "Ramayana: Part One", q: "Ramayana Part 1 2026 Nitesh Tiwari film" },
+  m2: { t: "Avengers: Doomsday", q: "Avengers: Doomsday film" },
+  m3: { t: "Dune: Part Three", q: "Dune: Part Three film" },
+  m4: { t: "King (2026 film)", q: "King 2026 Shah Rukh Khan Siddharth Anand film" },
+  a1: { t: "Arijit Singh", q: "Arijit Singh singer" },
+  a2: { t: "Diljit Dosanjh", q: "Diljit Dosanjh singer" },
+  a3: { t: "Coldplay", q: "Coldplay band" },
+  a4: { t: "Karan Aujla", q: "Karan Aujla singer" },
+  a5: { t: "Sunidhi Chauhan", q: "Sunidhi Chauhan singer" },
+  a6: { t: "Dua Lipa", q: "Dua Lipa singer" },
+};
+const imgCache = {};
+const byIndex = (r) => Object.values((r.query && r.query.pages) || {}).sort((a, b) => a.index - b.index);
+// looks up a Wikipedia page by exact title first, then by search, and returns its main image
+async function pageImage(title) {
+  const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")));
+  if (!r.ok) return null;
+  const j = await r.json();
+  const u = j.thumbnail && j.thumbnail.source;
+  return u ? u.replace(/\/\d+px-/, "/500px-") : null;
+}
+async function wikiImage(spec) {
+  try { const u = await pageImage(spec.t); if (u) return u; } catch (e) { /* try search next */ }
+  const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&origin=*&srsearch=" + encodeURIComponent(spec.q));
+  const titles = ((await r.json()).query || { search: [] }).search.map((x) => x.title);
+  for (const t of titles) { try { const u = await pageImage(t); if (u) return u; } catch (e) { /* next */ } }
+  return null;
+}
+async function concertPics(name) {
+  const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(name + " concert")}&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`);
+  return byIndex(await r.json()).map((p) => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl).filter((u) => u && /\.(jpe?g|png)$/i.test(u)).slice(0, 4);
+}
+function useImage(key, loader) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (key in imgCache) return;
+    let on = true;
+    loader().then((r) => { imgCache[key] = r; }).catch(() => { imgCache[key] = null; }).finally(() => { if (on) tick((n) => n + 1); });
+    return () => { on = false; };
+  }, [key]);
+  return imgCache[key] || null;
+}
+const useMovieImg = (m) => useImage("m" + m.id, () => wikiImage(IMG_Q["m" + m.id]));
+const useArtistImg = (a) => useImage("a" + a.id, () => wikiImage(IMG_Q["a" + a.id]));
+const useConcertPics = (a) => useImage("c" + a.id, () => concertPics(a.name));
+const trailerUrl = (m) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(m.title + " official trailer");
+
+/* ---------- HELPERS ---------- */
 const CINEMAS = [
   { name: "AfterDark IMAX, Lower Parel", times: ["10:30 AM", "1:45 PM", "5:00 PM", "8:30 PM"] },
   { name: "Starlight Cinemas, Bandra", times: ["11:15 AM", "2:30 PM", "6:15 PM", "9:45 PM"] },
   { name: "Regal Grand, Andheri", times: ["10:00 AM", "12:50 PM", "4:10 PM", "7:40 PM", "10:50 PM"] },
-];
-
-const TIERS = [
-  { name: "General", price: 1499, perks: "Standing area, open view" },
-  { name: "VIP", price: 4999, perks: "Close to stage, fast entry, 1 drink" },
-  { name: "Premium", price: 8999, perks: "Front pit, meet and greet, merch kit" },
 ];
 
 const ROWS = "ABCDEFGH".split("");
@@ -60,46 +129,204 @@ function bookedSeats(seed) {
   return out;
 }
 
-/* ---------- SMALL COMPONENTS ---------- */
-function Poster({ m, onOpen, onTrailer }) {
+
+/* ---------- COMPONENTS ---------- */
+
+function ResultRow({ r }) {
+  const img = useImage(r.kind + r.item.id, () => wikiImage(IMG_Q[r.kind + r.item.id]));
+  return <button onClick={r.open}><i className="thumb" style={posterStyle(r.item, img)} /><span>{r.name}</span><small>{r.type}</small></button>;
+}
+
+function Countdown({ to }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const left = Math.max(0, new Date(to + "T00:00:00+05:30") - now);
+  const parts = [["Days", Math.floor(left / 864e5)], ["Hrs", Math.floor(left / 36e5) % 24], ["Min", Math.floor(left / 6e4) % 60], ["Sec", Math.floor(left / 1e3) % 60]];
+  return <div className="countdown">{parts.map(([l, v]) => <div key={l}><b>{String(v).padStart(2, "0")}</b><small>{l}</small></div>)}</div>;
+}
+
+function Poster({ m, onOpen }) {
+  const img = useMovieImg(m);
+  const days = Math.ceil((new Date(m.release + "T00:00:00+05:30") - Date.now()) / 864e5);
   return (
     <div className="poster-wrap" onClick={() => onOpen(m)}>
-      <div className="poster" style={{ background: poster(m) }}>
-        <span className="p-rate">★ {m.rating}</span>
+      <div className="poster" style={posterStyle(m, img)}>
+        <span className={"badge " + (m.status === "Coming Soon" ? "soon" : "")}>{m.status}</span>
         <h3>{m.title}</h3>
-        <p>{m.genre} · {m.duration}</p>
-        <div className="p-hover">
-          <button className="btn small" onClick={(e) => { e.stopPropagation(); onOpen(m); }}>Book now</button>
-          <button className="btn ghost small" onClick={(e) => { e.stopPropagation(); onTrailer(m); }}>Trailer</button>
+        <p>{m.genre}</p>
+        <p>{m.status === "Coming Soon" ? `Releases ${fmtDate(m.release)} · in ${days} day${days === 1 ? "" : "s"}` : `Released ${fmtDate(m.release)}`}</p>
+        <div className="p-hover"><button className="btn small">{m.status === "Coming Soon" ? "View details" : "Book now"}</button></div>
+      </div>
+    </div>
+  );
+}
+
+function ArtistCard({ a, onExplore, onEvents }) {
+  const img = useArtistImg(a);
+  const has = upcomingEvents().some((e) => e.artistId === a.id);
+  return (
+    <div className="artist-card" onClick={() => onExplore(a)}>
+      <div className="a-img" style={posterStyle(a, img)}>
+        <span className={"badge " + (has ? "" : "muted-badge")}>{has ? "Dates announced" : "No dates found"}</span>
+        <div className="bars">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ animationDelay: i * 0.08 + "s" }} />)}</div>
+        <h3>{a.name}</h3>
+      </div>
+      <div className="a-body">
+        <p className="muted">{a.genre}</p>
+        <p className="a-desc">{a.desc}</p>
+        <div className="btns">
+          <button className="btn small" onClick={(e) => { e.stopPropagation(); onExplore(a); }}>Explore Artist</button>
+          <button className="btn small ghost" onClick={(e) => { e.stopPropagation(); onEvents(); }}>View Events</button>
         </div>
       </div>
     </div>
   );
 }
 
-function ConcertCard({ c, onOpen }) {
+function EventCard({ e, onOpen }) {
+  const a = artistOf(e.artistId);
+  const pics = useConcertPics(a);
+  const bg = pics && pics[0] ? { backgroundImage: `linear-gradient(90deg,rgba(8,8,8,.94) 35%,rgba(8,8,8,.45)), url(${pics[0]})`, backgroundSize: "cover", backgroundPosition: "center" } : {};
   return (
-    <div className="card concert-card" onClick={() => onOpen(c)}>
-      <div className="c-banner" style={{ background: poster(c) }}>
-        <div className="bars">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ animationDelay: i * 0.09 + "s" }} />)}</div>
-        <span className="tag">{c.origin}</span>
-      </div>
-      <div className="c-body">
-        <h3>{c.artist}</h3>
-        <p className="muted">{c.tour}</p>
-        <p className="muted">{c.dates[0]} · {c.venue}</p>
-        <p className="from">From {money(TIERS[0].price)}</p>
+    <div className="event glass" style={bg} onClick={() => onOpen(a)}>
+      <div className="e-date"><b>{new Date(e.date + "T12:00:00").getDate()}</b><small>{new Date(e.date + "T12:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
+      <div className="e-info">
+        <b>{e.title}</b>
+        <p className="muted">{e.city}{e.venue ? " · " + e.venue : " · venue to be confirmed"}</p>
+        <p className="muted">{e.price ? "From " + money(e.price) : "Ticket price not verified"}</p>
       </div>
     </div>
   );
 }
 
-function Section({ title, children, action }) {
+function Section({ id, title, sub, children, action }) {
+  const scroll = (d) => document.getElementById(id).scrollBy({ left: d * 600, behavior: "smooth" });
   return (
     <section className="section">
-      <div className="sec-head"><h2>{title}</h2>{action}</div>
-      <div className="row">{children}</div>
+      <div className="sec-head"><div><h2>{title}</h2>{sub && <p className="muted">{sub}</p>}</div>
+        <div className="sec-act">{action}<button className="arrow" onClick={() => scroll(-1)}>‹</button><button className="arrow" onClick={() => scroll(1)}>›</button></div></div>
+      <div className="row" id={id}>{children}</div>
     </section>
+  );
+}
+
+function FloatPoster({ m, k }) {
+  const img = useMovieImg(m);
+  return <div className={"float f" + k} style={posterStyle(m, img)}><span>{m.title}</span></div>;
+}
+
+function Hero({ scroll, onMovie }) {
+  const live = MOVIES.filter((m) => m.status !== "Released");
+  const slides = live.length ? live : MOVIES;
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((n) => (n + 1) % slides.length), 6000); return () => clearInterval(t); }, []);
+  const s = slides[i];
+  const img = useMovieImg(s);
+  return (
+    <div className="hero">
+      <div className="hero-bg" key={i} style={{ ...posterStyle(s, img), transform: `translateY(${scroll * 0.4}px) scale(1.1)` }} />
+      <div className="hero-fade" />
+      <div className="hero-text" key={"t" + i}>
+        <span className="tag">{s.status}</span>
+        <h1>{s.title}</h1>
+        <p>{s.desc}</p>
+        {s.status === "Coming Soon" && <Countdown to={s.release} />}
+        <div className="btns">
+          <button className="btn" onClick={() => onMovie(s)}>{s.status === "Coming Soon" ? "View details" : "Book tickets"}</button>
+          <a className="btn ghost" href={trailerUrl(s)} target="_blank" rel="noreferrer">▶ Trailer</a>
+        </div>
+      </div>
+      <div className="floaters" style={{ transform: `translateY(${scroll * -0.15}px)` }}>
+        {MOVIES.slice(0, 4).map((m, k) => <FloatPoster key={m.id} m={m} k={k} />)}
+      </div>
+      <div className="dots">{slides.map((_, k) => <button key={k} className={k === i ? "dot on" : "dot"} onClick={() => setI(k)} />)}</div>
+    </div>
+  );
+}
+
+function Home({ scroll, go, openMovie, openArtist, goEvents }) {
+  const now = MOVIES.filter((m) => m.status !== "Coming Soon");
+  const soon = MOVIES.filter((m) => m.status === "Coming Soon");
+  const ev = upcomingEvents();
+  return (
+    <div>
+      <Hero scroll={scroll} onMovie={openMovie} />
+      <div className="page">
+        <Section id="r-now" title="Now Showing" sub="In Indian theatres" action={<button className="link" onClick={() => go("movies")}>See all</button>}>
+          {now.length ? now.map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />) : <p className="muted">Nothing verified as showing right now.</p>}
+        </Section>
+        <Section id="r-soon" title="Coming Soon" sub="Countdown to release">
+          {soon.map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />)}
+        </Section>
+        <Section id="r-art" title="Featured Concert Artists" sub="Featured artists are not necessarily on tour in India right now" action={<button className="link" onClick={() => go("concerts")}>See all</button>}>
+          {ARTISTS.map((a) => <ArtistCard key={a.id} a={a} onExplore={openArtist} onEvents={goEvents} />)}
+        </Section>
+        <Section id="r-ev" title="Upcoming Live Events" sub="Only dates confirmed by announcements we found">
+          {ev.length ? ev.map((e) => <EventCard key={e.id} e={e} onOpen={openArtist} />) : <p className="muted">No confirmed upcoming events found.</p>}
+        </Section>
+        <Section id="r-trend" title="Trending Entertainment" sub="Most talked about this season">
+          {[MOVIES[0], MOVIES[1], MOVIES[3]].map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />)}
+          {ev.slice(0, 1).map((e) => <EventCard key={e.id} e={e} onOpen={openArtist} />)}
+        </Section>
+      </div>
+    </div>
+  );
+}
+
+function MoviesPage({ openMovie }) {
+  const [tab, setTab] = useState("All");
+  const [genre, setGenre] = useState("All genres");
+  const [q, setQ] = useState("");
+  const genres = ["All genres", ...new Set(MOVIES.map((m) => m.genre))];
+  const list = MOVIES.filter((m) => (tab === "All" || (tab === "Now Showing" ? m.status !== "Coming Soon" : m.status === "Coming Soon")) && (genre === "All genres" || m.genre === genre) && (m.title + m.cast.join(" ")).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="page">
+      <h1 className="page-title">Movies</h1>
+      <Tabs items={["All", "Now Showing", "Coming Soon"]} value={tab} onChange={setTab} />
+      <div className="filters"><input className="input" placeholder="Search title or cast" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="city" value={genre} onChange={(e) => setGenre(e.target.value)}>{genres.map((g) => <option key={g}>{g}</option>)}</select></div>
+      <div className="grid">{list.map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />)}</div>
+      {!list.length && <p className="muted">No movies match. Try clearing the filters.</p>}
+    </div>
+  );
+}
+
+function ConcertsPage({ openArtist, goEvents }) {
+  const ev = upcomingEvents();
+  return (
+    <div className="page">
+      <h1 className="page-title">Live Concerts</h1>
+      <h2 className="sub-title">Featured Artists</h2>
+      <p className="muted">Being featured does not mean an artist has India dates. We only list dates we could confirm.</p>
+      <div className="grid wide">{ARTISTS.map((a) => <ArtistCard key={a.id} a={a} onExplore={openArtist} onEvents={goEvents} />)}</div>
+      <h2 className="sub-title" id="events">Upcoming Live Events</h2>
+      <div className="grid wide">{ev.map((e) => <EventCard key={e.id} e={e} onOpen={openArtist} />)}</div>
+      <p className="muted">Arijit Singh's tour also lists Mumbai, Bengaluru, New Delhi, Pune, Indore and Hyderabad between January and May 2027. Those dates will be added once confirmed here.</p>
+    </div>
+  );
+}
+
+function ArtistPage({ a }) {
+  const ev = upcomingEvents().filter((e) => e.artistId === a.id);
+  const img = useArtistImg(a);
+  const pics = useConcertPics(a) || [];
+  return (
+    <div className="page">
+      <div className="c-hero" style={posterStyle(a, pics[0] || img)}>
+        <div className="bars big">{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ animationDelay: (i % 9) * 0.11 + "s" }} />)}</div>
+        <div className="c-hero-text"><span className="tag">{a.genre}</span><h1>{a.name}</h1></div>
+      </div>
+      <div className="glass pad about">
+        {(a.image || img) && <img className="avatar-lg" src={a.image || img} alt={a.name} />}
+        <div><h3>About</h3><p className="desc">{a.desc}</p></div>
+      </div>
+      {pics.length > 1 && <><h3 className="step">Live on stage</h3>
+        <div className="gallery">{pics.map((u) => <img key={u} src={u} alt={a.name + " in concert"} loading="lazy" />)}</div>
+        <p className="muted small-note">Photos are matched automatically from Wikimedia Commons and may show a different show or year.</p></>}
+      <h3 className="step">Upcoming events in India</h3>
+      {ev.length ? <div className="grid wide">{ev.map((e) => <EventCard key={e.id} e={e} onOpen={() => {}} />)}</div> : <p className="notice glass">No confirmed upcoming India dates found for {a.name}. Check the artist's official channels.</p>}
+      <p className="muted">Tickets are sold by the official ticketing partner, not on this demo site.</p>
+    </div>
   );
 }
 
@@ -165,6 +392,7 @@ function Checkout({ total, onPay, onClose }) {
 /* ---------- MOVIE BOOKING ---------- */
 function MovieBooking({ movie, city, onTrailer, onBooked }) {
   const days = nextDays();
+  const img = useMovieImg(movie);
   const [cinema, setCinema] = useState(null);
   const [day, setDay] = useState(days[0]);
   const [time, setTime] = useState(null);
@@ -192,16 +420,22 @@ function MovieBooking({ movie, city, onTrailer, onBooked }) {
   return (
     <div className="page">
       <div className="detail-top">
-        <div className="poster big" style={{ background: poster(movie) }}><h3>{movie.title}</h3><p>{movie.genre}</p></div>
+        <div className="poster big" style={posterStyle(movie, img)}><h3>{movie.title}</h3><p>{movie.genre}</p></div>
         <div className="info">
           <h1>{movie.title}</h1>
-          <p className="meta"><span className="pill">★ {movie.rating}</span><span className="pill">{movie.genre}</span><span className="pill">{movie.duration}</span></p>
+          <p className="meta"><span className="pill">{movie.status}</span><span className="pill">{movie.genre}</span><span className="pill">{movie.rating ? "★ " + movie.rating : "Rating not available yet"}</span>{movie.duration && <span className="pill">{movie.duration}</span>}</p>
           <p className="desc">{movie.desc}</p>
+          <p className="muted">Release: {fmtDate(movie.release)}{movie.releaseNote ? " · " + movie.releaseNote : ""}</p>
+          <p className="muted">Director: {movie.director} · Cast: {movie.cast.join(", ")}</p>
+          {movie.status === "Coming Soon" && <Countdown to={movie.release} />}
           <button className="btn ghost" onClick={() => onTrailer(movie)}>▶ Watch trailer</button>
+          {!movie.rating && <p className="muted small-note">Ratings appear once a verified source is connected.</p>}
         </div>
       </div>
 
-      <div className="book-grid">
+      {movie.status === "Coming Soon" && <p className="notice glass">Bookings and showtimes open closer to release. Nothing is bookable yet.</p>}
+      {movie.status !== "Coming Soon" && <p className="notice glass">Demo checkout: theatres and showtimes below are simulated, not live listings.</p>}
+      <div className={"book-grid" + (movie.status === "Coming Soon" ? " hide" : "")}>
         <div>
           <h3 className="step">1. Choose a theatre</h3>
           <div className="stack">
@@ -265,181 +499,6 @@ function MovieBooking({ movie, city, onTrailer, onBooked }) {
   );
 }
 
-/* ---------- CONCERT BOOKING ---------- */
-function ConcertBooking({ concert, city, onBooked }) {
-  const [date, setDate] = useState(concert.dates[0]);
-  const [qty, setQty] = useState({ General: 0, VIP: 0, Premium: 0 });
-  const [paying, setPaying] = useState(false);
-
-  const count = Object.values(qty).reduce((a, b) => a + b, 0);
-  const sub = TIERS.reduce((s, t) => s + t.price * qty[t.name], 0);
-  const fee = Math.round(sub * 0.05);
-  const change = (name, d) => {
-    const next = qty[name] + d;
-    if (next < 0 || count + d > 8) return;
-    setQty({ ...qty, [name]: next });
-  };
-  const picked = TIERS.filter((t) => qty[t.name] > 0).map((t) => `${qty[t.name]}× ${t.name}`).join(", ");
-
-  const finish = () => onBooked("concert", {
-    id: "CN" + Math.floor(100000 + Math.random() * 900000),
-    item: concert, where: concert.venue + ", " + city, when: `${date} · ${concert.time}`,
-    seats: picked, total: sub + fee,
-  });
-
-  return (
-    <div className="page">
-      <div className="c-hero" style={{ background: poster(concert) }}>
-        <div className="bars big">{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ animationDelay: (i % 9) * 0.11 + "s" }} />)}</div>
-        <div className="c-hero-text">
-          <span className="tag">{concert.origin} artist</span>
-          <h1>{concert.artist}</h1>
-          <p>{concert.tour}</p>
-        </div>
-      </div>
-
-      <div className="book-grid">
-        <div>
-          <div className="glass pad">
-            <h3>About the artist</h3>
-            <p className="desc">{concert.bio}</p>
-            <p className="muted">Genre: {concert.genre}</p>
-          </div>
-          <div className="glass pad">
-            <h3>Venue</h3>
-            <p><b>{concert.venue}</b>, {city}</p>
-            <p className="muted">Doors open 90 minutes before showtime · Show starts {concert.time}</p>
-          </div>
-
-          <h3 className="step">1. Choose a date</h3>
-          <div className="chips">
-            {concert.dates.map((d) => <button key={d} className={"chip" + (d === date ? " on" : "")} onClick={() => setDate(d)}>{d}</button>)}
-          </div>
-
-          <h3 className="step">2. Choose ticket category and quantity</h3>
-          <div className="stack">
-            {TIERS.map((t) => (
-              <div key={t.name} className={"tier glass " + t.name.toLowerCase() + (qty[t.name] ? " on" : "")}>
-                <div><b>{t.name}</b><p className="muted">{t.perks}</p></div>
-                <div className="tier-right">
-                  <b>{money(t.price)}</b>
-                  <div className="stepper">
-                    <button onClick={() => change(t.name, -1)}>−</button>
-                    <span>{qty[t.name]}</span>
-                    <button onClick={() => change(t.name, 1)}>+</button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="muted">Maximum 8 tickets per booking.</p>
-        </div>
-
-        <aside className="summary glass">
-          <h3>Booking summary</h3>
-          <p className="muted">{concert.artist}</p>
-          <div className="line"><span>Date</span><b>{date}</b></div>
-          <div className="line"><span>Time</span><b>{concert.time}</b></div>
-          {TIERS.filter((t) => qty[t.name] > 0).map((t) => (
-            <div className="line" key={t.name}><span>{qty[t.name]}× {t.name}</span><b>{money(t.price * qty[t.name])}</b></div>
-          ))}
-          <div className="line"><span>Convenience fee</span><b>{money(fee)}</b></div>
-          <div className="line total"><span>Total</span><b>{money(sub + fee)}</b></div>
-          <button className="btn wide" disabled={!count} onClick={() => setPaying(true)}>{count ? "Confirm booking" : "Add tickets to continue"}</button>
-        </aside>
-      </div>
-      {paying && <Checkout total={sub + fee} onPay={finish} onClose={() => setPaying(false)} />}
-    </div>
-  );
-}
-
-/* ---------- PAGES ---------- */
-function Hero({ scroll, onMovie, onConcert, onTrailer }) {
-  const slides = [MOVIES[0], CONCERTS[0], MOVIES[3], CONCERTS[2]];
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % slides.length), 6000);
-    return () => clearInterval(t);
-  }, []);
-  const s = slides[i];
-  const isMovie = !!s.title;
-  return (
-    <div className="hero">
-      <div className="hero-bg" key={i} style={{ background: poster(s), transform: `translateY(${scroll * 0.4}px) scale(1.1)` }} />
-      <div className="hero-fade" />
-      <div className="hero-text" key={"t" + i}>
-        <span className="tag">{isMovie ? "Now showing" : "Live in " + s.venue}</span>
-        <h1>{isMovie ? s.title : s.artist}</h1>
-        <p>{isMovie ? s.desc : s.tour + " · " + s.dates[0]}</p>
-        <div className="btns">
-          <button className="btn" onClick={() => (isMovie ? onMovie(s) : onConcert(s))}>{isMovie ? "Book tickets" : "Get tickets"}</button>
-          {isMovie && <button className="btn ghost" onClick={() => onTrailer(s)}>▶ Trailer</button>}
-        </div>
-      </div>
-      <div className="floaters" style={{ transform: `translateY(${scroll * -0.15}px)` }}>
-        {MOVIES.slice(0, 4).map((m, k) => (
-          <div key={m.id} className={"float f" + k} style={{ background: poster(m) }}><span>{m.title}</span></div>
-        ))}
-      </div>
-      <div className="dots">{slides.map((_, k) => <button key={k} className={k === i ? "dot on" : "dot"} onClick={() => setI(k)} />)}</div>
-    </div>
-  );
-}
-
-function Home({ scroll, go, openMovie, openConcert, trailer }) {
-  const artists = CONCERTS;
-  return (
-    <div>
-      <Hero scroll={scroll} onMovie={openMovie} onConcert={openConcert} onTrailer={trailer} />
-      <div className="page">
-        <Section title="Trending movies" action={<button className="link" onClick={() => go("movies")}>See all</button>}>
-          {MOVIES.filter((m) => m.trending).map((m) => <Poster key={m.id} m={m} onOpen={openMovie} onTrailer={trailer} />)}
-        </Section>
-        <Section title="Upcoming movies">
-          {MOVIES.filter((m) => m.status === "upcoming").map((m) => <Poster key={m.id} m={m} onOpen={openMovie} onTrailer={trailer} />)}
-        </Section>
-        <Section title="Trending concerts" action={<button className="link" onClick={() => go("concerts")}>See all</button>}>
-          {CONCERTS.filter((c) => c.trending).map((c) => <ConcertCard key={c.id} c={c} onOpen={openConcert} />)}
-        </Section>
-        <Section title="Upcoming concerts">
-          {CONCERTS.slice(2).map((c) => <ConcertCard key={c.id} c={c} onOpen={openConcert} />)}
-        </Section>
-        <Section title="Featured artists">
-          {artists.map((a) => (
-            <div key={a.id} className="artist" onClick={() => openConcert(a)}>
-              <div className="avatar" style={{ background: poster(a) }}>{a.artist[0]}</div>
-              <b>{a.artist}</b><span className="muted">{a.genre}</span>
-            </div>
-          ))}
-        </Section>
-      </div>
-    </div>
-  );
-}
-
-function MoviesPage({ openMovie, trailer }) {
-  const [tab, setTab] = useState("Now Showing");
-  const list = MOVIES.filter((m) => tab === "Now Showing" ? m.status === "now" : tab === "Upcoming" ? m.status === "upcoming" : m.trending);
-  return (
-    <div className="page">
-      <h1 className="page-title">Movies</h1>
-      <Tabs items={["Now Showing", "Upcoming", "Trending"]} value={tab} onChange={setTab} />
-      <div className="grid">{list.map((m) => <Poster key={m.id} m={m} onOpen={openMovie} onTrailer={trailer} />)}</div>
-    </div>
-  );
-}
-
-function ConcertsPage({ openConcert }) {
-  const [tab, setTab] = useState("Upcoming");
-  const list = CONCERTS.filter((c) => tab === "Upcoming" ? true : tab === "Trending" ? c.trending : tab === "International Artists" ? c.origin === "International" : c.origin === "Indian");
-  return (
-    <div className="page">
-      <h1 className="page-title">Concerts</h1>
-      <Tabs items={["Upcoming", "Trending", "International Artists", "Indian Artists"]} value={tab} onChange={setTab} />
-      <div className="grid wide">{list.map((c) => <ConcertCard key={c.id} c={c} onOpen={openConcert} />)}</div>
-    </div>
-  );
-}
 
 /* ---------- APP ---------- */
 export default function App() {
@@ -450,7 +509,6 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [login, setLogin] = useState(false);
   const [email, setEmail] = useState("");
-  const [trailerOf, setTrailerOf] = useState(null);
   const [ticket, setTicket] = useState(null);
   const [scroll, setScroll] = useState(0);
 
@@ -462,16 +520,16 @@ export default function App() {
 
   const go = (p) => { setPage(p); setItem(null); setTicket(null); setQuery(""); window.scrollTo(0, 0); };
   const openMovie = (m) => { setItem(m); setPage("movie"); setQuery(""); window.scrollTo(0, 0); };
-  const openConcert = (c) => { setItem(c); setPage("concert"); setQuery(""); window.scrollTo(0, 0); };
+  const openArtist = (a) => { setItem(a); setPage("artist"); setQuery(""); window.scrollTo(0, 0); };
+  const goEvents = () => { setPage("concerts"); setItem(null); setTimeout(() => { const el = document.getElementById("events"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 120); };
   const booked = (kind, data) => { setTicket({ kind, data }); setPage("ticket"); window.scrollTo(0, 0); };
 
   const q = query.trim().toLowerCase();
   const found = q ? [
-    ...MOVIES.filter((m) => (m.title + m.genre).toLowerCase().includes(q)).map((m) => ({ type: "Movie", name: m.title, open: () => openMovie(m) })),
-    ...CONCERTS.filter((c) => (c.artist + c.tour + c.genre).toLowerCase().includes(q)).map((c) => ({ type: "Concert", name: c.artist, open: () => openConcert(c) })),
+    ...MOVIES.filter((m) => (m.title + m.genre + m.cast.join(" ")).toLowerCase().includes(q)).map((m) => ({ type: "Movie", kind: "m", item: m, name: m.title, open: () => openMovie(m) })),
+    ...ARTISTS.filter((a) => (a.name + a.genre).toLowerCase().includes(q)).map((a) => ({ type: "Artist", kind: "a", item: a, name: a.name, open: () => openArtist(a) })),
   ] : [];
-
-  const section = page === "movies" || page === "movie" ? "movies" : page === "concerts" || page === "concert" ? "concerts" : page;
+  const section = page === "movies" || page === "movie" ? "movies" : page === "concerts" || page === "artist" ? "concerts" : page;
 
   return (
     <div className="app">
@@ -484,11 +542,11 @@ export default function App() {
           ))}
         </div>
         <div className="search">
-          <input placeholder="Search movies and concerts" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input placeholder="Search movies, cast and artists" value={query} onChange={(e) => setQuery(e.target.value)} />
           {q && (
             <div className="results glass">
-              {found.length === 0 && <p className="muted pad-s">No match for "{query}". Try a title, artist or genre.</p>}
-              {found.map((r, i) => <button key={i} onClick={r.open}><span>{r.name}</span><small>{r.type}</small></button>)}
+              {found.length === 0 && <p className="muted pad-s">No match for "{query}".</p>}
+              {found.map((r, i) => <ResultRow key={i} r={r} />)}
             </div>
           )}
         </div>
@@ -498,16 +556,16 @@ export default function App() {
         {user ? <button className="btn small ghost" onClick={() => setUser(null)}>Hi, {user} · Log out</button> : <button className="btn small" onClick={() => setLogin(true)}>Login / Sign up</button>}
       </nav>
 
-      <main key={page + (item ? item.id : "")} className="fade">
-        {page === "home" && <Home scroll={scroll} go={go} openMovie={openMovie} openConcert={openConcert} trailer={setTrailerOf} />}
-        {page === "movies" && <MoviesPage openMovie={openMovie} trailer={setTrailerOf} />}
-        {page === "concerts" && <ConcertsPage openConcert={openConcert} />}
-        {page === "movie" && <MovieBooking movie={item} city={city} onTrailer={setTrailerOf} onBooked={booked} />}
-        {page === "concert" && <ConcertBooking concert={item} city={city} onBooked={booked} />}
+      <main key={page + (item ? (item.id || item.name) : "")} className="fade">
+        {page === "home" && <Home scroll={scroll} go={go} openMovie={openMovie} openArtist={openArtist} goEvents={goEvents} />}
+        {page === "movies" && <MoviesPage openMovie={openMovie} />}
+        {page === "concerts" && <ConcertsPage openArtist={openArtist} goEvents={goEvents} />}
+        {page === "movie" && <MovieBooking movie={item} city={city} onTrailer={(m) => window.open(trailerUrl(m), "_blank")} onBooked={booked} />}
+        {page === "artist" && <ArtistPage a={item} />}
         {page === "ticket" && ticket && <div className="page"><TicketView kind={ticket.kind} data={ticket.data} onDone={() => go("home")} /></div>}
       </main>
 
-      <footer className="foot">AFTERDARK · Movies and concerts, booked in minutes. Sample data only.</footer>
+      <footer className="foot">AFTERDARK · Release dates and tour dates were checked on 3 Dec 2026 from news reports and can change. Ratings and ticket prices appear only once verified. Images load from Wikipedia and Wikimedia Commons and may not always match. Checkout is a simulation.</footer>
 
       {login && (
         <div className="overlay" onClick={() => setLogin(false)}>
@@ -518,21 +576,6 @@ export default function App() {
             <input className="input" type="password" placeholder="Password" />
             <button className="btn wide" disabled={!email.includes("@")} onClick={() => { setUser(email.split("@")[0]); setLogin(false); setEmail(""); }}>Continue</button>
             <button className="link" onClick={() => setLogin(false)}>Close</button>
-          </div>
-        </div>
-      )}
-
-      {trailerOf && (
-        <div className="overlay" onClick={() => setTrailerOf(null)}>
-          <div className="modal glass trailer" onClick={(e) => e.stopPropagation()}>
-            <div className="player" style={{ background: poster(trailerOf) }}>
-              <h2>{trailerOf.title}</h2>
-              <div className="play">▶</div>
-              <div className="progress"><i /></div>
-            </div>
-            <p className="muted">Official trailer (simulated player)</p>
-            <button className="btn small" onClick={() => { const m = trailerOf; setTrailerOf(null); openMovie(m); }}>Book tickets</button>
-            <button className="link" onClick={() => setTrailerOf(null)}>Close</button>
           </div>
         </div>
       )}
@@ -681,6 +724,25 @@ button.seat:hover{background:#555;transform:scale(1.15)}
 .qr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:90px}.qr i{aspect-ratio:1;background:#222}.qr i.on{background:#fff}
 .foot{text-align:center;color:#666;padding:2rem;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem}
 
+.hide{display:none}.thumb{width:34px;height:46px;border-radius:6px;flex:none;margin-right:.7rem}.results button{align-items:center}.results button span{flex:1}
+.avatar-lg{width:110px;height:110px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--red),0 0 24px rgba(229,9,20,.5)}.about{display:flex;gap:1.4rem;align-items:center}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem}.gallery img{width:100%;height:170px;object-fit:cover;border-radius:12px;transition:.3s}.gallery img:hover{transform:scale(1.04) rotate(-.5deg);box-shadow:0 14px 30px rgba(229,9,20,.35)}
+.event{background-size:cover}.notice{padding:1rem 1.2rem;margin:1rem 0;color:#ddd}.small-note{font-size:.8rem}
+.badge{position:absolute;top:.7rem;left:.7rem;background:var(--red);padding:.2rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;z-index:2}.badge.soon{background:#1f1f1f;border:1px solid var(--red)}.badge.muted-badge{background:#333}
+.countdown{display:flex;gap:.6rem;margin:1rem 0}.countdown div{background:rgba(255,255,255,.08);border:1px solid rgba(229,9,20,.5);border-radius:10px;padding:.5rem .8rem;text-align:center;min-width:58px}.countdown b{display:block;font-size:1.5rem}.countdown small{color:#aaa}
+.poster-wrap{flex:0 0 220px}.poster{height:330px}.poster p{font-size:.78rem}
+.sec-act{display:flex;gap:.5rem;align-items:center}.arrow{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);font-size:1.4rem;line-height:1}.arrow:hover{background:var(--red);border-color:var(--red)}
+.row{scroll-behavior:smooth;scroll-snap-type:x proximity}.row>*{scroll-snap-align:start}
+.artist-card{flex:0 0 300px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:.35s}
+.artist-card:hover{transform:perspective(900px) rotateY(-6deg) translateY(-10px);border-color:var(--red);box-shadow:0 24px 44px rgba(229,9,20,.3)}
+.a-img{position:relative;height:260px;display:flex;align-items:flex-end;padding:1rem;overflow:hidden}.a-img h3{font-family:'Bebas Neue';font-size:2.2rem;margin:0;position:relative;z-index:1;font-weight:400}.a-img .bars{opacity:.35}
+.a-body{padding:1rem}.a-desc{font-size:.88rem;color:#ccc;min-height:3.6em;line-height:1.4}
+.event{flex:0 0 320px;display:flex;gap:1rem;padding:1.1rem;cursor:pointer;transition:.3s}.event:hover{border-color:var(--red);transform:translateY(-6px)}
+.e-date{background:var(--red);border-radius:12px;min-width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem}.e-date b{font-size:1.8rem}.e-date small{font-size:.7rem}
+.filters{display:flex;gap:.8rem;margin-top:1rem;flex-wrap:wrap}.filters .input{max-width:320px;border-radius:999px}
+.sub-title{font-size:2.2rem;margin:2rem 0 .3rem}
+a.btn{text-decoration:none;display:inline-block}
+.grid .artist-card,.grid .event{flex:none}
 @media(max-width:860px){
  .book-grid{grid-template-columns:1fr}.summary{position:static}
  .floaters{display:none}.nav{padding:.7rem 1rem}.hero-text{bottom:14%}

@@ -6,10 +6,20 @@ import { useState, useEffect, useRef, useMemo } from "react";
    null = not verified yet. Nothing here is guessed. Facts last checked 3 Dec 2026.
    poster / image: paste a licensed image URL (for example from TMDB) to replace the gradient. */
 const RAW_MOVIES = [
-  { id: 1, title: "Ramayana: Part 1", release: "2026-11-05", genre: "Mythological Epic", director: "Nitesh Tiwari", cast: ["Ranbir Kapoor", "Sai Pallavi", "Yash"], desc: "Nitesh Tiwari's adaptation of the Ramayana, made in two parts. Part 1 opened in Indian theatres on 5 November 2026. Part 2 is planned for Diwali 2027.", format: "2D / IMAX", lang: "Hindi", rating: null, duration: null, poster: null, c1: "#E50914", c2: "#1a0003" },
+  { id: 1, title: "Ramayana: Part 1", release: "2026-11-05", genre: "Mythological Epic", director: "Nitesh Tiwari", cast: ["Ranbir Kapoor", "Sai Pallavi", "Yash"], desc: "Nitesh Tiwari's adaptation of the Ramayana, made in two parts. Part 1 opened in Indian theatres on 5 November 2026. Part 2 is planned for Diwali 2027.", format: "2D / IMAX", lang: "Hindi", rating: null, duration: null, poster: "https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg", c1: "#E50914", c2: "#1a0003" },
   { id: 2, title: "Avengers: Doomsday", release: "2026-12-17", releaseNote: "India release (18 Dec in some other markets)", genre: "Superhero", director: "Anthony Russo, Joe Russo", cast: ["Robert Downey Jr."], desc: "Marvel's next Avengers film, releasing in India in English, Hindi, Tamil and Telugu.", format: "3D / IMAX", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#1b6ca8", c2: "#020b14" },
   { id: 3, title: "Dune: Part Three", release: "2026-12-18", genre: "Sci-Fi", director: "Denis Villeneuve", cast: ["Timothée Chalamet"], desc: "The final film in Denis Villeneuve's Dune trilogy.", format: "IMAX 2D", lang: "English", rating: null, duration: null, poster: null, c1: "#d4a017", c2: "#1a1203" },
   { id: 4, title: "King", release: "2026-12-24", genre: "Action Thriller", director: "Siddharth Anand", cast: ["Shah Rukh Khan", "Suhana Khan", "Deepika Padukone"], desc: "An action thriller produced by Red Chillies Entertainment and Marflix Pictures, and Shah Rukh Khan's return to theatres.", format: "2D / Dolby", lang: "Hindi", rating: null, duration: null, poster: null, c1: "#9b2cff", c2: "#0c0218" },
+  { id: 5, title: "The Odyssey", release: "2026-07-17", genre: "Mythological Epic", director: "Christopher Nolan", cast: ["Matt Damon", "Tom Holland", "Anne Hathaway"], desc: "Christopher Nolan's epic action-fantasy adaptation of Homer's ancient Greek poem following Odysseus's perilous journey home.", format: "IMAX 70mm", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#c97a2b", c2: "#160c02" },
+  { id: 6, title: "Spider-Man: Brand New Day", release: "2026-07-31", genre: "Superhero", director: "Destin Daniel Cretton", cast: ["Tom Holland", "Zendaya", "Mark Ruffalo"], desc: "Peter Parker steps into a new chapter in New York City in Marvel Studios and Sony Pictures' fourth Spider-Man installment.", format: "3D / IMAX", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#e11d48", c2: "#140309" },
+  { id: 7, title: "Avatar: Fire and Ash", release: "2025-12-19", genre: "Sci-Fi", director: "James Cameron", cast: ["Sam Worthington", "Zoe Saldaña"], desc: "James Cameron's third chapter on Pandora introduces the Ash People and new volcanic realms.", format: "IMAX 3D", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#ea580c", c2: "#180802" },
+  { id: 8, title: "Deadpool & Wolverine", release: "2024-07-26", genre: "Action Comedy", director: "Shawn Levy", cast: ["Ryan Reynolds", "Hugh Jackman"], desc: "Wade Wilson teams up with a reluctant Wolverine on a multiverse-spanning mission for the TVA.", format: "2D / 3D", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#eab308", c2: "#1a0404" },
+  { id: 9, title: "Oppenheimer", release: "2023-07-21", genre: "Biographical Drama", director: "Christopher Nolan", cast: ["Cillian Murphy", "Emily Blunt", "Robert Downey Jr."], desc: "The story of theoretical physicist J. Robert Oppenheimer and his role in developing the atomic bomb.", format: "IMAX 70mm", lang: "English", rating: null, duration: null, poster: null, c1: "#f97316", c2: "#160702" },
+  { id: 10, title: "Jawan", release: "2023-09-07", genre: "Action Thriller", director: "Atlee", cast: ["Shah Rukh Khan", "Nayanthara", "Vijay Sethupathi"], desc: "A vigilante driven by a personal vendetta sets out to rectify societal wrongs with a team of fierce women.", format: "2D / Dolby", lang: "Hindi / Tamil", rating: null, duration: null, poster: null, c1: "#b91c1c", c2: "#130303" },
+  { id: 11, title: "RRR", release: "2022-03-25", genre: "Period Action", director: "S. S. Rajamouli", cast: ["N. T. Rama Rao Jr.", "Ram Charan"], desc: "Two legendary Indian revolutionaries forge an unlikely brotherhood before fighting against British colonial rule.", format: "2D / IMAX", lang: "Telugu / Hindi", rating: null, duration: null, poster: null, c1: "#dc2626", c2: "#09121c" },
+  { id: 12, title: "Interstellar", release: "2014-11-05", genre: "Sci-Fi", director: "Christopher Nolan", cast: ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"], desc: "A team of astronauts travels through a wormhole near Saturn in search of a habitable new home for humanity.", format: "IMAX 70mm", lang: "English", rating: null, duration: null, poster: null, c1: "#0284c7", c2: "#030b14" },
+  { id: 13, title: "Inception", release: "2010-07-16", genre: "Sci-Fi Thriller", director: "Christopher Nolan", cast: ["Leonardo DiCaprio", "Joseph Gordon-Levitt", "Cillian Murphy"], desc: "A skilled thief who steals secrets through dream-sharing technology is given a final chance at redemption: planting an idea.", format: "2D / IMAX", lang: "English", rating: null, duration: null, poster: null, c1: "#475569", c2: "#070b12" },
+  { id: 14, title: "Avengers: Secret Wars", release: "2027-12-17", genre: "Superhero", director: "Anthony Russo, Joe Russo", cast: ["Robert Downey Jr."], desc: "The culmination of Marvel's Multiverse Saga bringing together heroes across realities.", format: "3D / IMAX", lang: "English / Hindi", rating: null, duration: null, poster: null, c1: "#7c3aed", c2: "#0b031a" },
 ];
 
 const ARTISTS = [
@@ -48,10 +58,20 @@ const posterStyle = (m, url) => {
    Photos load live from Wikipedia / Wikimedia Commons (free, no API key). If a lookup finds nothing,
    the card keeps its gradient. To force a specific picture, set poster / image on the item above. */
 const IMG_Q = {
-  m1: { t: "Ramayana: Part One", q: "Ramayana Part 1 2026 Nitesh Tiwari film" },
+  m1: { t: "Ramayana (2026 film)", q: "Ramayana Part 1 2026 film" },
   m2: { t: "Avengers: Doomsday", q: "Avengers: Doomsday film" },
   m3: { t: "Dune: Part Three", q: "Dune: Part Three film" },
   m4: { t: "King (2026 film)", q: "King 2026 Shah Rukh Khan Siddharth Anand film" },
+  m5: { t: "The Odyssey (2026 film)", q: "The Odyssey 2026 Christopher Nolan film" },
+  m6: { t: "Spider-Man: Brand New Day", q: "Spider-Man Brand New Day 2026 film" },
+  m7: { t: "Avatar: Fire and Ash", q: "Avatar Fire and Ash film" },
+  m8: { t: "Deadpool & Wolverine", q: "Deadpool & Wolverine film" },
+  m9: { t: "Oppenheimer (film)", q: "Oppenheimer 2023 film" },
+  m10: { t: "Jawan (film)", q: "Jawan 2023 Shah Rukh Khan film" },
+  m11: { t: "RRR", q: "RRR 2022 S. S. Rajamouli film" },
+  m12: { t: "Interstellar (film)", q: "Interstellar 2014 film" },
+  m13: { t: "Inception", q: "Inception 2010 film" },
+  m14: { t: "Avengers: Secret Wars", q: "Avengers Secret Wars film" },
   a1: { t: "Arijit Singh", q: "Arijit Singh singer" },
   a2: { t: "Diljit Dosanjh", q: "Diljit Dosanjh singer" },
   a3: { t: "Coldplay", q: "Coldplay band" },
@@ -205,8 +225,7 @@ function FloatPoster({ m, k }) {
 }
 
 function Hero({ scroll, onMovie }) {
-  const live = MOVIES.filter((m) => m.status !== "Released");
-  const slides = live.length ? live : MOVIES;
+  const slides = MOVIES.slice(0, 4);
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % slides.length), 6000);
@@ -490,7 +509,7 @@ function Home({ scroll, go, openMovie, openArtist }) {
           {ev.length ? ev.map((e) => <EventCard key={e.id} e={e} onOpen={openArtist} />) : <p className="muted">No confirmed upcoming events found.</p>}
         </Section>
         <Section id="r-trend" title="Trending Entertainment" sub="Most talked about this season">
-          {[MOVIES[0], MOVIES[1], MOVIES[3]].map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />)}
+          {[MOVIES[0], MOVIES[1], MOVIES[3], MOVIES[4], MOVIES[7], MOVIES[11]].map((m) => <Poster key={m.id} m={m} onOpen={openMovie} />)}
           {ev.slice(0, 1).map((e) => <EventCard key={e.id} e={e} onOpen={openArtist} />)}
         </Section>
       </div>
